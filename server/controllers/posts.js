@@ -14,6 +14,7 @@ export const createPost = async (req,res) => {
     const newPost = new PostMessage(post)
     try{
         await newPost.save();
+        console.log(newPost)
         res.status(201).json(newPost)
     } catch(error) {
         res.satus(409).json({message: error.message})
