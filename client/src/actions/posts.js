@@ -1,4 +1,4 @@
-import * as api from '../api';
+import * as api from '../api/index.js';
 
 // Here we describe action creators
 // Action creators are functions which return actions
@@ -7,24 +7,52 @@ import * as api from '../api';
 // this action creator takes a function as arguement
 
 export const getPosts = () => async (dispatch) => {
-    
-    try{
-        const {data} = await api.fetchPosts();
-        // as we are redux thunk we dont have to return , we just have to dispatch the action
-    dispatch({type:'FETCH_ALL' , payload:data});
-    } catch(error){
-        console.log(error.message)
+    try {
+      const { data } = await api.fetchPosts();
+  
+      dispatch({ type: 'FETCH_ALL', payload: data });
+    } catch (error) {
+      console.log(error.message);
     }
-}
-
-
-
-export const createPost = (post) => async (dispatch) => {
-    try{
-        const {data} = await api.createPost(post)
-        // sending request to backend
-        dispatch({type:'CREATE',payload:data})
-    } catch(error){
-        console.log(error)
+  };
+  
+  export const createPost = (post) => async (dispatch) => {
+    try {
+      const { data } = await api.createPost(post);
+  
+      dispatch({ type: 'CREATE', payload: data });
+    } catch (error) {
+      console.log(error.message);
     }
-}
+  };
+  
+  export const updatePost = (id, post) => async (dispatch) => {
+    try {
+      const { data } = await api.updatePost(id, post);
+  
+      dispatch({ type: 'UPDATE', payload: data });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+
+export const deletePost = (id) => async (dispatch) => {
+    try{
+      await api.deletePost(id);
+
+      dispatch({type:'DELETE',payload:id})
+
+    } catch(error){
+      console.log(error)
+    }
+};
+export const likePost = (id) => async (dispatch) => {
+  try {
+    const { data } = await api.likePost(id);
+
+    dispatch({ type: 'LIKE', payload: data });
+  } catch (error) {
+    console.log(error.message);
+  }
+};
