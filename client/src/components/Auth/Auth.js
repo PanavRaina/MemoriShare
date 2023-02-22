@@ -8,7 +8,9 @@ import LockOutlinedIcon from '@material-ui/icons/LockOpenOutlined';
 import Input from './Input';
 import useStyles from './styles'
 import Icon from './icon'
+import {signin,signup} from '../../actions/auth'
 
+const initialState = {firstName:'',lastName:'',email:'',password:'',confirmPassword:''};
 
 // import "./styles.css"
 
@@ -18,16 +20,23 @@ const Auth = () => {
     const [showPassword , setShowPassword] = useState(false);
     const navigate = useNavigate();
     const [isSignup,setIsSignUp] = useState(false);
+    const [formData,setformData] = useState(initialState);
     const dispatch = useDispatch();
 
     const handleShowPassword = () => setShowPassword((prevShowPassword) => !prevShowPassword);
 
-    const handleSubmit = () => {
-
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if(isSignup){
+            dispatch(signup(formData,navigate));
+        }
+        else{
+            dispatch(signin(formData,navigate));
+        }
     };
 
-    const handleChange = () => {
-
+    const handleChange = (e) => {
+        setformData({...formData,[e.target.name]:e.target.value});
     };
 
     const switchMode = () => {
@@ -65,7 +74,7 @@ const Auth = () => {
                             isSignup && (
                                 <>
                                     <Input name="firstName" label='First Name' handleChange={handleChange} autoFocus half />
-                                    <Input name="firstName" label='First Name' handleChange={handleChange} half />
+                                    <Input name="lastName" label='First Name' handleChange={handleChange} half />
                                 </>
                             )
                         }
@@ -80,7 +89,7 @@ const Auth = () => {
 
 
                         <GoogleOAuthProvider clientId='794599764489-jaodo4cjit6no5gqmbbs0701ll5a9gvl.apps.googleusercontent.com'>
-                        <GoogleLogin clientId='794599764489-jaodo4cjit6no5gqmbbs0701ll5a9gvl.apps.googleusercontent.com' onSuccess={googleSuccess} className={classes.googleButton} onError={googleError} useOneTap auto_select/>
+                        <GoogleLogin clientId='794599764489-jaodo4cjit6no5gqmbbs0701ll5a9gvl.apps.googleusercontent.com' onSuccess={googleSuccess} className={classes.googleButton} onError={googleError} useOneTap />
                         </GoogleOAuthProvider>
                         
 

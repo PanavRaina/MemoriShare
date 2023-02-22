@@ -2,6 +2,8 @@ import React , {useState,useEffect} from "react";
 import {AppBar, Typography,Toolbar,Button,Avatar } from '@material-ui/core';
 import {Link, useNavigate,useLocation} from 'react-router-dom'
 import { useDispatch } from 'react-redux';
+import { googleLogout } from "@react-oauth/google";
+import decode from 'jwt-decode';
 import useStyles from './styles.js'
 import memories from '../../images/test3.png';
 
@@ -16,11 +18,17 @@ const Navbar = () => {
         dispatch({type:'LOGOUT'});
 
         navigate('/');
-
+        googleLogout();
         setUser(null);
     }
     useEffect(() => {
         const token = user?.token;
+
+        if(token){
+            const decodedToken = decode(token);
+
+            if (decodedToken.exp * 1000 < new Date().getTime()) logout();
+        }
 
         setUser(JSON.parse(localStorage.getItem('profile')))
 
