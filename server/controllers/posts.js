@@ -13,7 +13,7 @@ export const getPosts = async (req, res) => {
     } catch (error) {
         return res.status(404).json({ message: error.message });
     }
-}
+};
 
 export const getPost = async (req, res) => { 
     const { id } = req.params;
@@ -25,7 +25,7 @@ export const getPost = async (req, res) => {
     } catch (error) {
         return res.status(404).json({ message: error.message });
     }
-}
+};
 
 export const createPost = async (req, res) => {
     const post = req.body;
@@ -39,7 +39,7 @@ export const createPost = async (req, res) => {
     } catch (error) {
         return res.status(409).json({ message: error.message });
     }
-}
+};
 
 export const updatePost = async (req, res) => {
     const { id } = req.params;
@@ -52,7 +52,7 @@ export const updatePost = async (req, res) => {
     await PostMessage.findByIdAndUpdate(id, updatedPost, { new: true });
 
     return res.json(updatedPost);
-}
+};
 
 
 export const deletePost = async (req, res) => {
@@ -63,7 +63,7 @@ export const deletePost = async (req, res) => {
     await PostMessage.findByIdAndDelete(id);
 
     return res.json({message:'Post deleted successfully'});
-}
+};
 
 export const likePost = async (req, res) => {
     const { id } = req.params;
@@ -84,4 +84,16 @@ export const likePost = async (req, res) => {
     const updatedPost = await PostMessage.findByIdAndUpdate(id, post, { new: true });
     
     return res.json(updatedPost);
-}
+};
+
+export const getPostsBySearch = async (req,res) => {
+    const { searchQuery, tags } = req.query;
+
+    try {
+      const title = new RegExp(searchQuery, "i");
+      const posts = await PostMessage.find({$or: [{ title }, { tags: { $in: tags.split(",") } }]});
+      res.json({ data: posts });
+    } catch (error) {
+      res.status(404).json({ message: error.message });
+    }
+};
