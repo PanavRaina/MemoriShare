@@ -1,23 +1,24 @@
-import express from 'express';
 import mongoose from 'mongoose';
 
 import PostMessage from '../models/postMessage.js';
 
-const router = express.Router();
-
-export const getPosts = async (req, res) => { 
-    try {
-        const postMessages = await PostMessage.find();
-                
-        return res.status(200).json(postMessages);
-    } catch (error) {
-        return res.status(404).json({ message: error.message });
-    }
+export const getPosts = async (req, res) => {
+  const { page } = req.query;
+  try {
+    const LIMIT = 9;
+        const startIndex = (Number(page) - 1) * LIMIT; // get the starting index of every page
+    
+        const total = await PostMessage.countDocuments({});
+        const posts = await PostMessage.find().sort({ _id: -1 }).limit(LIMIT).skip(startIndex);
+        res.json({ data: posts, currentPage: Number(page), numberOfPages: Math.ceil(total / LIMIT)});
+  } catch (error) {
+    console.log(error)
+    res.status(404).json({ message: error.message });
+  }
 };
 
 export const getPost = async (req, res) => { 
     const { id } = req.params;
-
     try {
         const post = await PostMessage.findById(id);
         
@@ -34,7 +35,7 @@ export const createPost = async (req, res) => {
 
     try {
         await newPostMessage.save();
-
+        console.log('******************  Post created');
         return res.status(201).json(newPostMessage );
     } catch (error) {
         return res.status(409).json({ message: error.message });
@@ -42,16 +43,36 @@ export const createPost = async (req, res) => {
 };
 
 export const updatePost = async (req, res) => {
-    const { id } = req.params;
-    const { title, message, creator, selectedFile, tags } = req.body;
+    // const { id } = req.params;
+    // const { title, message, creator, selectedFile, tags } = req.body;
     
-    if (!mongoose.Types.ObjectId.isValid(id)) return res.status(404).send(`No post with id: ${id}`);
+    // if (!mongoose.Types.ObjectId.isValid(id)) return res.status(404).send(`No post with id: ${id}`);
 
-    const updatedPost = { creator, title, message, tags, selectedFile, _id: id };
+    // const updatedPost = { creator, title, message, tags, selectedFile, _id: id };
 
-    await PostMessage.findByIdAndUpdate(id, updatedPost, { new: true });
+    // await PostMessage.findByIdAndUpdate(id, updatedPost, { new: true });
 
-    return res.json(updatedPost);
+    // return res.json(updatedPost);
+    console.log("ooopodjvfsIFPSDNVSNVSOVNSO")
+
+  const { id: _id } = req.params;
+  const post = req.body;
+  if (!mongoose.Types.ObjectId.isValid(_id))
+    return res.status(404).send("No post with that id");
+  try {
+    const updatedPost = await PostMessage.findByIdAndUpdate(
+      _id,
+      { ...post, _id },
+      {
+        new: true,
+      }
+    );
+    console.log("Je bqf;wbrfoibervoiqbvwoivbqeovbwoii")
+    res.json(updatedPost);
+  } catch (error) {
+    console.log(error)
+    res.status(404).send("No post with that id");
+  }
 };
 
 
@@ -97,3 +118,28 @@ export const getPostsBySearch = async (req,res) => {
       res.status(404).json({ message: error.message });
     }
 };
+
+export const commentPost = async (req, res) => {
+  const { id } = req.params;
+  const { value } = req.body;
+
+  const post = await PostMessage.findById(id);
+
+  post.comments.push(value);
+
+  const updatedPost = await PostMessage.findByIdAndUpdate(id, post, { new: true });
+
+  res.json(updatedPost);
+};
+
+export const getPostsByCreator = async (req, res) => {
+  const { name } = req.query;
+
+  try {
+      const posts = await PostMessage.find({ name });
+
+      res.json({ data: posts });
+  } catch (error) {    
+      res.status(404).json({ message: error.message });
+  }
+}

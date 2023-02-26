@@ -18,7 +18,6 @@ app.use(cors());
 app.use('/posts',postRoutes);
 app.use('/user',userRoutes);
 
-// const CONNECTION_URL = 'mongodb+srv://Panav:111duplex@cluster0.g4htrzb.mongodb.net/?retryWrites=true&w=majority';
 
 const CONNECTION_URL = 'mongodb://0.0.0.0:27017/';
 
