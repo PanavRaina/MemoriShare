@@ -54,4 +54,8 @@ export default makeStyles((theme) => ({
     overflowY: 'auto',
     marginRight: '30px',
   },
+  recomImage:{
+    width:'200px',
+    height:'150px'
+  }
 }));

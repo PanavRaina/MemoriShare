@@ -5,7 +5,7 @@ import PostMessage from '../models/postMessage.js';
 export const getPosts = async (req, res) => {
   const { page } = req.query;
   try {
-    const LIMIT = 9;
+    const LIMIT = 8;
         const startIndex = (Number(page) - 1) * LIMIT; // get the starting index of every page
     
         const total = await PostMessage.countDocuments({});
@@ -35,7 +35,6 @@ export const createPost = async (req, res) => {
 
     try {
         await newPostMessage.save();
-        console.log('******************  Post created');
         return res.status(201).json(newPostMessage );
     } catch (error) {
         return res.status(409).json({ message: error.message });
@@ -43,18 +42,6 @@ export const createPost = async (req, res) => {
 };
 
 export const updatePost = async (req, res) => {
-    // const { id } = req.params;
-    // const { title, message, creator, selectedFile, tags } = req.body;
-    
-    // if (!mongoose.Types.ObjectId.isValid(id)) return res.status(404).send(`No post with id: ${id}`);
-
-    // const updatedPost = { creator, title, message, tags, selectedFile, _id: id };
-
-    // await PostMessage.findByIdAndUpdate(id, updatedPost, { new: true });
-
-    // return res.json(updatedPost);
-    console.log("ooopodjvfsIFPSDNVSNVSOVNSO")
-
   const { id: _id } = req.params;
   const post = req.body;
   if (!mongoose.Types.ObjectId.isValid(_id))
@@ -67,10 +54,8 @@ export const updatePost = async (req, res) => {
         new: true,
       }
     );
-    console.log("Je bqf;wbrfoibervoiqbvwoivbqeovbwoii")
     res.json(updatedPost);
   } catch (error) {
-    console.log(error)
     res.status(404).send("No post with that id");
   }
 };
